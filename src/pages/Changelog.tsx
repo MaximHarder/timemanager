@@ -15,6 +15,32 @@ const Changelog: React.FC = () => {
   const versions = useMemo<VersionEntry[]>(
     () => [
       {
+        version: 'v0.2.7',
+        date: '30.11.2026',
+        sections: [
+          {
+            title: 'Neu',
+            items: [
+              'Geplantes Arbeitsende und geplante Überstunden für den aktuellen Tag.',
+              'Optionale Browser-Erinnerungen zu Pause, Arbeitsende, Überstunden und Maximalzeit (nach Freigabe).',
+              'Sicherheitsrichtlinie und erweiterte Datenschutzerklärung zu Erinnerungen.',
+            ],
+          },
+          {
+            title: 'Geändert',
+            items: [
+              'Voraussichtliches Arbeitsende zählt geplante, noch nicht begonnene Pausen mit.',
+              'Angezeigte Uhrzeiten folgen der Spracheinstellung des Browsers.',
+              'Ist ein geplantes Ende gesetzt, ersetzt es die Anzeige „Vorauss. Arbeitsende“.',
+            ],
+          },
+          {
+            title: 'Behoben',
+            items: [],
+          },
+        ],
+      },
+      {
         version: 'v0.2.6',
         date: '14.11.2025',
         sections: [

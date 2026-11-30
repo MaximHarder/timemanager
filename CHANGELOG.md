@@ -7,6 +7,22 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-11-30
+
+### Added
+
+- Geplantes Arbeitsende und geplante Überstunden für den aktuellen Tag auf der Startseite
+- Browser-Erinnerungen (Web Push) zu Pausenbeginn, Arbeitsende, Überstunden und Maximalzeit (nach Freigabe)
+- `SECURITY.md` mit unterstützten Versionen und privaten Meldewegen
+- Abschnitt zu Browser-Erinnerungen in der Datenschutzerklärung
+
+### Changed
+
+- Voraussichtliches Arbeitsende berücksichtigt geplante, noch nicht begonnene Pausen
+- Uhrzeiten in der Anzeige folgen der Spracheinstellung des Browsers
+- Bei gesetztem geplanten Ende zeigt die große Uhr „Geplantes Arbeitsende“ statt „Vorauss.“
+- GitHub-Links zeigen auf MaximHarder/timemanager
+
 ## [0.2.6] - 2025-11-14
 
 ### Fixed
