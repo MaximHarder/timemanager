@@ -1,4 +1,4 @@
-import React, {useCallback, useMemo} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {getWorkDays} from '../constants/workDays';
 import {calculateEndTime} from '../utils/timeUtils';
 import {useTimeTracking} from '../hooks/useTimeTracking';
@@ -6,6 +6,12 @@ import {openTimePopup} from '../utils/popupUtils';
 import {useOverride} from '../hooks/useOverride';
 import {WorkTimeData, WorkPlan} from '../utils/autoStopUtils';
 import {getPlans} from '../constants/plans';
+import {
+    buildNotificationMilestones,
+    getNotificationPermission,
+    requestNotificationPermission,
+    NotificationPermissionState,
+} from '../utils/notificationMilestones';
 
 // Components
 import Settings from './Settings';
@@ -71,6 +77,44 @@ const HomePage: React.FC = () => {
         onOverrideChange: undefined
     });
 
+    const [notificationPermission, setNotificationPermission] =
+        useState<NotificationPermissionState>(() => getNotificationPermission());
+
+    const milestones = useMemo(
+        () =>
+            buildNotificationMilestones({
+                startTime: state.startTime,
+                breaks: state.breaks,
+                plannedWork: state.plannedWork,
+                workedMinutes: state.workedMinutes,
+                status: state.status,
+                plannedEndTime: state.plannedEndTime,
+                plannedOvertimeMinutes: state.plannedOvertimeMinutes,
+                planMaxMinutes: currentPlan?.max ?? 0,
+                overrideActive: isOverrideActive,
+            }),
+        [
+            state.startTime,
+            state.breaks,
+            state.plannedWork,
+            state.workedMinutes,
+            state.status,
+            state.plannedEndTime,
+            state.plannedOvertimeMinutes,
+            currentPlan?.max,
+            isOverrideActive,
+        ]
+    );
+
+    useEffect(() => {
+        setNotificationPermission(getNotificationPermission());
+    }, []);
+
+    const handleRequestNotifications = useCallback(async () => {
+        const result = await requestNotificationPermission();
+        setNotificationPermission(result);
+    }, []);
+
     // Handle work time stop from AutoStopManager
     const handleWorkTimeStop = useCallback(() => {
         if (state.status === 'running' || state.status === 'paused') {
@@ -93,6 +137,15 @@ const HomePage: React.FC = () => {
     const handleOpenPopup = useCallback(() => {
         openTimePopup();
     }, []);
+
+    const notificationStatusText =
+        notificationPermission === 'granted'
+            ? 'Erinnerungen erlaubt'
+            : notificationPermission === 'denied'
+              ? 'Erinnerungen blockiert — im Browser freigeben'
+              : notificationPermission === 'unsupported'
+                ? 'Erinnerungen werden von diesem Browser nicht unterstützt'
+                : 'Erinnerungen noch nicht freigegeben';
 
     return (
         <>
@@ -163,6 +216,23 @@ const HomePage: React.FC = () => {
                             title="Geplante Überstunden als Dauer in Minuten"
                         />
                     </div>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-white/80">
+                    <span>{notificationStatusText}</span>
+                    {notificationPermission === 'default' && (
+                        <button
+                            type="button"
+                            onClick={handleRequestNotifications}
+                            className="rounded-lg bg-white/20 px-3 py-1.5 text-white hover:bg-white/30"
+                        >
+                            Erinnerungen erlauben
+                        </button>
+                    )}
+                    {notificationPermission === 'granted' && milestones.length > 0 && (
+                        <span className="text-white/60">
+                            {milestones.length} Erinnerung{milestones.length !== 1 ? 'en' : ''} geplant
+                        </span>
+                    )}
                 </div>
             </div>
 

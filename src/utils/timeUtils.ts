@@ -137,22 +137,20 @@ export const calculateWorkedTime = (
 };
 
 /**
- * Calculates the expected end time based on planned work and breaks
- * Accounts for active breaks by freezing time during breaks
+ * Projected end as Date (null if not running / no start).
+ * Accounts for completed, upcoming, duration, and active breaks.
  */
-export const calculateEndTime = (
-  startTime: Date | null, 
-  breaks: Break[], 
-  plannedWork: number, 
+export const calculateEndTimeDate = (
+  startTime: Date | null,
+  breaks: Break[],
+  plannedWork: number,
   workedMinutes: number,
   status: 'stopped' | 'running' | 'paused'
-): string => {
-  if (!startTime || status === 'stopped') return '-';
+): Date | null => {
+  if (!startTime || status === 'stopped') return null;
 
   const now = new Date();
-  
-  // Ensure breaks have proper Date objects
-  // Normalize break dates to match the startTime date (same day)
+
   const validBreaks = breaks.filter((b) => {
     if (!b.start || !b.end) return false;
     const start = b.start instanceof Date ? b.start : new Date(b.start);
@@ -161,8 +159,7 @@ export const calculateEndTime = (
   }).map((b) => {
     const start = b.start instanceof Date ? b.start : new Date(b.start!);
     const end = b.end instanceof Date ? b.end : new Date(b.end!);
-    
-    // Normalize break dates to match startTime date (same day)
+
     const normalizedStart = new Date(
       startTime.getFullYear(),
       startTime.getMonth(),
@@ -172,7 +169,7 @@ export const calculateEndTime = (
       start.getSeconds(),
       start.getMilliseconds()
     );
-    
+
     const normalizedEnd = new Date(
       startTime.getFullYear(),
       startTime.getMonth(),
@@ -182,18 +179,16 @@ export const calculateEndTime = (
       end.getSeconds(),
       end.getMilliseconds()
     );
-    
+
     return {
       ...b,
       start: normalizedStart,
       end: normalizedEnd
     };
   });
-  
-  // Check if there's currently an active break
+
   const activeBreak = getActiveBreak(validBreaks, now);
-  
-  // Completed breaks (fully in the past)
+
   const completedBreakTime = validBreaks.reduce((sum, b) => {
     if (b.start && b.end && now >= b.end) {
       return sum + (b.end.getTime() - b.start.getTime()) / 1000 / 60;
@@ -201,40 +196,47 @@ export const calculateEndTime = (
     return sum;
   }, 0);
 
-  // Planned breaks that have not started yet (still shift the projected end)
   const upcomingBreakTime = validBreaks.reduce((sum, b) => {
     if (b.start && b.end && now < b.start) {
       return sum + (b.end.getTime() - b.start.getTime()) / 1000 / 60;
     }
     return sum;
   }, 0);
-  
-  // Duration-only breaks (no start/end clock times)
+
   const durationBreaks = breaks.filter((b) => !b.start && !b.end && b.duration);
   const durationBreakTime = durationBreaks.reduce((sum, b) => sum + (b.duration || 0), 0);
-  
+
   const totalBreakTime = completedBreakTime + upcomingBreakTime + durationBreakTime;
-  
-  // Calculate remaining work time
   const remaining = plannedWork - workedMinutes;
-  
-  // Calculate base end time: start time + worked time + remaining time + all completed breaks
-  // This accounts for the fact that workedMinutes already excludes break time
+
   let endTime = new Date(
     startTime.getTime() + (workedMinutes + remaining + totalBreakTime) * 60 * 1000
   );
-  
-  // If there's an active break, add the time until break ends to the end time
+
   if (activeBreak && activeBreak.end) {
     const breakEndTime = activeBreak.end.getTime();
-    const remainingBreakTime = breakEndTime > now.getTime() 
-      ? (breakEndTime - now.getTime()) / 1000 / 60 
+    const remainingBreakTime = breakEndTime > now.getTime()
+      ? (breakEndTime - now.getTime()) / 1000 / 60
       : 0;
-    
-    // Add the remaining break time to shift the end time forward
     endTime = new Date(endTime.getTime() + remainingBreakTime * 60 * 1000);
   }
 
+  return endTime;
+};
+
+/**
+ * Calculates the expected end time based on planned work and breaks
+ * Accounts for active breaks by freezing time during breaks
+ */
+export const calculateEndTime = (
+  startTime: Date | null,
+  breaks: Break[],
+  plannedWork: number,
+  workedMinutes: number,
+  status: 'stopped' | 'running' | 'paused'
+): string => {
+  const endTime = calculateEndTimeDate(startTime, breaks, plannedWork, workedMinutes, status);
+  if (!endTime) return '-';
   return formatClockTime(endTime);
 };
 
