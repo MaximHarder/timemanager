@@ -27,3 +27,7 @@ specs/
 .cursor/
 dist/
 package-lock.json
+**/**/package-lock.json
+workers/push/package-lock.json
+workers/push/.wrangler/
+workers/push/node_modules/

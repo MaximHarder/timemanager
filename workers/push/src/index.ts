@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import { sendNotification, setVapidDetails } from 'web-push';
 
 export interface Env {
   PUSH_KV: KVNamespace;
@@ -60,7 +60,7 @@ function endpointHash(endpoint: string): string {
 }
 
 function configureVapid(env: Env): void {
-  webpush.setVapidDetails(
+  setVapidDetails(
     env.VAPID_SUBJECT || 'mailto:abuse@maharder.de',
     env.VAPID_PUBLIC_KEY,
     env.VAPID_PRIVATE_KEY
@@ -142,8 +142,11 @@ async function sendDueMilestones(env: Env): Promise<void> {
       });
 
       try {
-        await webpush.sendNotification(
-          schedule.subscription as webpush.PushSubscription,
+        await sendNotification(
+          schedule.subscription as {
+            endpoint: string;
+            keys?: { p256dh?: string; auth?: string };
+          },
           payload
         );
         milestone.fired = true;

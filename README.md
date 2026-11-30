@@ -165,8 +165,13 @@ Die folgenden Secrets müssen im Repository konfiguriert werden:
 | FTP_USER     | FTP-Benutzername            | `myuser`          |
 | FTP_PASSWORD | FTP-Passwort                | `mypassword123`   |
 | FTP_SERVER   | FTP-Server Hostname oder IP | `ftp.example.com` |
+| VITE_VAPID_PUBLIC_KEY | Öffentlicher VAPID-Schlüssel (Web Push) | `BN…` |
+| VITE_PUSH_API_URL | URL des Cloudflare Push-Workers | `https://timemanager-push.…workers.dev` |
 
-**Konfiguration**: Repository Settings → Secrets and variables → Actions → New repository secret
+**Konfiguration**: Repository Settings → Secrets and variables → Actions → New repository secret  
+(oder unter Environment **FTP**, weil der Deploy-Job `environment: FTP` nutzt)
+
+Privatschlüssel (`VAPID_PRIVATE_KEY`) **nicht** hier — nur als Cloudflare Worker Secret.
 
 ### Dateien-Erhaltung
 

@@ -15,10 +15,4 @@ declare module 'web-push' {
     payload?: string | Buffer,
     options?: object
   ): Promise<unknown>;
-
-  const webpush: {
-    setVapidDetails: typeof setVapidDetails;
-    sendNotification: typeof sendNotification;
-  };
-  export default webpush;
 }
