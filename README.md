@@ -2,7 +2,7 @@
 
 Eine simple und moderne React-basierte Web-Anwendung zur exakten Erfassung von Arbeitszeiten mit vollständiger Einhaltung des deutschen Arbeitszeitschutzgesetzes (ArbZG) und DSGVO-Konformität.
 
-![Deployment Status](https://github.com/Gokujo/timemanager/actions/workflows/deploy-ftp.yml/badge.svg)
+![Deployment Status](https://github.com/MaximHarder/timemanager/actions/workflows/deploy-ftp.yml/badge.svg)
 
 ## 🎯 Features
 
@@ -70,7 +70,7 @@ npm install
 
 #### 1. Release herunterladen
 
-Den [letzten Release](https://github.com/Gokujo/timemanager/releases/latest) herunterladen
+Den [letzten Release](https://github.com/MaximHarder/timemanager/releases/latest) herunterladen
 
 #### 2. Entpacken und nutzen
 
@@ -180,6 +180,10 @@ Alle anderen Dateien werden vor dem Upload gelöscht (Clean Slate Deployment).
 ### Deployment-Status
 
 Den aktuellen Deployment-Status können Sie in der GitHub Actions Registerkarte einsehen.
+
+## 🔐 Sicherheit
+
+Unterstützte Versionen und private Meldung von Schwachstellen: siehe [SECURITY.md](./SECURITY.md).
 
 ## 🧪 Tests
 

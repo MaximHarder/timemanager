@@ -83,12 +83,12 @@ const Footer: React.FC<FooterProps> = ({ className = '' }) => {
           aria-label="Zum Changelog"
           data-ripple-light="true"
         >
-          v0.2.6
+          v0.2.7
         </Link>
         <span className="text-white/50">•</span>
         
         <a
-          href="https://github.com/Gokujo/timemanager"
+          href="https://github.com/MaximHarder/timemanager"
           target="_blank"
           rel="noopener noreferrer"
           className="text-white/70 hover:text-white transition-colors"
