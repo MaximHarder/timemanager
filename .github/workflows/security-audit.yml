@@ -29,6 +29,10 @@ on:
       - 'tailwind.config.*'
   workflow_dispatch: # Manueller Start möglich
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   security-audit:
     name: Security Audit
