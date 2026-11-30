@@ -8,6 +8,10 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: write
+
 # Ignore Dependabot actions
 jobs:
   check-release-branch:
