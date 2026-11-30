@@ -60,14 +60,15 @@ const Datenschutz: React.FC = () => {
                     <div className="text-white/90 space-y-4">
                         <h3 className="text-lg font-medium text-white">LocalStorage und Cookies</h3>
                         <p>
-                            Diese Anwendung speichert Ihre Arbeitszeiterfassungsdaten ausschließlich lokal auf Ihrem Gerät
-                            in LocalStorage und Cookies. Es werden keine Daten an externe Server übertragen.
+                            Diese Anwendung speichert Ihre Arbeitszeiterfassungsdaten standardmäßig lokal auf Ihrem Gerät
+                            in LocalStorage und Cookies. Zeiterfassungsdaten selbst werden nicht an unsere Server gesendet.
                         </p>
 
                         <h3 className="text-lg font-medium text-white">Gespeicherte Daten</h3>
                         <ul className="list-disc list-inside space-y-1">
                             <li>Arbeitszeiten und Pausenzeiten</li>
                             <li>Einstellungen (Anwesenheitsplan, geplante Arbeitszeit)</li>
+                            <li>Geplantes Arbeitsende und geplante Überstunden für den aktuellen Tag</li>
                             <li>Status der Zeiterfassung (gestoppt, laufend, pausiert)</li>
                             <li>Warnungen und Validierungen</li>
                         </ul>
@@ -81,7 +82,39 @@ const Datenschutz: React.FC = () => {
                 </div>
 
                 <div className="bg-white/10 rounded-lg p-6 mb-6">
-                    <h2 className="text-xl font-semibold text-white mb-4">4. Ihre Rechte</h2>
+                    <h2 className="text-xl font-semibold text-white mb-4">4. Browser-Erinnerungen (Web Push)</h2>
+                    <div className="text-white/90 space-y-4">
+                        <p>
+                            Optional können Sie Browser-Erinnerungen für den Arbeitstag freigeben (z.&nbsp;B. Pausenbeginn,
+                            geplantes oder voraussichtliches Arbeitsende, geplante Überstunden, maximale Arbeitszeit).
+                            Ohne Ihre ausdrückliche Erlaubnis im Browser werden keine Erinnerungen gesendet.
+                        </p>
+                        <h3 className="text-lg font-medium text-white">Welche Daten</h3>
+                        <ul className="list-disc list-inside space-y-1">
+                            <li>Push-Abonnement Ihres Browsers (Endpoint und zugehörige Schlüssel)</li>
+                            <li>Zeitpunkte der von Ihnen geplanten Tageserinnerungen</li>
+                        </ul>
+                        <h3 className="text-lg font-medium text-white">Zweck und Ort</h3>
+                        <p>
+                            Die Daten dienen nur dazu, die freigegebenen Erinnerungen zur geplanten Zeit zuzustellen.
+                            Die Zustellung läuft über einen Cloudflare Worker mit Kurzzeitspeicher (KV). Es werden keine
+                            Zeiterfassungsinhalte (Namen, Notizen, vollständige Arbeitsprotokolle) für Push benötigt.
+                        </p>
+                        <h3 className="text-lg font-medium text-white">Widerruf</h3>
+                        <p>
+                            Sie können Erinnerungen jederzeit in den Browser-Einstellungen für diese Website widerrufen
+                            oder die Website-Daten löschen. Danach werden keine Push-Nachrichten mehr zugestellt.
+                        </p>
+                        <p className="text-sm text-white/70">
+                            Orientierung an gängigen Praktiken für Push-Benachrichtigungen (u.&nbsp;a. Einwilligung vor
+                            dem Versand, klarer Zweck, einfache Abmeldung). Fachliche Übersicht z.&nbsp;B. bei
+                            Pushwoosh zum Thema Mobile Push — ohne Übernahme fremder Rechtstexte.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="bg-white/10 rounded-lg p-6 mb-6">
+                    <h2 className="text-xl font-semibold text-white mb-4">5. Ihre Rechte</h2>
                     <div className="text-white/90 space-y-4">
                         <h3 className="text-lg font-medium text-white">Recht auf Auskunft</h3>
                         <p>
@@ -105,7 +138,7 @@ const Datenschutz: React.FC = () => {
                 </div>
 
                 <div className="bg-white/10 rounded-lg p-6 mb-6">
-                    <h2 className="text-xl font-semibold text-white mb-4">5. Datensicherheit</h2>
+                    <h2 className="text-xl font-semibold text-white mb-4">6. Datensicherheit</h2>
                     <div className="text-white/90">
                         <p>
                             Wir verwenden innerhalb des Besuchs unserer Website das verbreitete SSL-Verfahren in Verbindung
@@ -118,7 +151,7 @@ const Datenschutz: React.FC = () => {
                 </div>
 
                 <div className="bg-white/10 rounded-lg p-6">
-                    <h2 className="text-xl font-semibold text-white mb-4">6. Änderungen dieser Datenschutzerklärung</h2>
+                    <h2 className="text-xl font-semibold text-white mb-4">7. Änderungen dieser Datenschutzerklärung</h2>
                     <div className="text-white/90">
                         <p>
                             Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets den aktuellen
