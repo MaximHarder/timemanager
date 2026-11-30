@@ -12,6 +12,7 @@ import {
     requestNotificationPermission,
     NotificationPermissionState,
 } from '../utils/notificationMilestones';
+import { syncDayPushSchedule } from '../utils/pushClient';
 
 // Components
 import Settings from './Settings';
@@ -110,10 +111,18 @@ const HomePage: React.FC = () => {
         setNotificationPermission(getNotificationPermission());
     }, []);
 
+    useEffect(() => {
+        if (notificationPermission !== 'granted') return;
+        void syncDayPushSchedule(notificationPermission, milestones);
+    }, [notificationPermission, milestones]);
+
     const handleRequestNotifications = useCallback(async () => {
         const result = await requestNotificationPermission();
         setNotificationPermission(result);
-    }, []);
+        if (result === 'granted') {
+            void syncDayPushSchedule(result, milestones);
+        }
+    }, [milestones]);
 
     // Handle work time stop from AutoStopManager
     const handleWorkTimeStop = useCallback(() => {
