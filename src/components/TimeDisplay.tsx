@@ -179,8 +179,8 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({
             }
         });
         
-        // Calculate remaining time in seconds with full precision
-        // Allow negative values for overtime calculation
+        // Work remaining (not wall-clock to end). Upcoming breaks shift the end
+        // clock via calculateEndTimeDate; they do not add to remaining work minutes.
         const preciseRemainingSeconds = plannedSeconds - preciseWorkedSeconds;
         
         // Calculate remaining time in minutes (for minutes display)

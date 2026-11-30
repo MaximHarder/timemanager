@@ -8,9 +8,11 @@ binding = "PUSH_KV"
 id = "0ad8518cec4b44d4853a7ca4f98edd39"
 
 [triggers]
-crons = ["* * * * *"]
+crons = ["*/5 * * * *"]
 
 # Secrets (set via `wrangler secret put`, never commit):
 # VAPID_PUBLIC_KEY
 # VAPID_PRIVATE_KEY
 # VAPID_SUBJECT  (e.g. mailto:abuse@maharder.de)
+# PUSH_API_KEY   (same value as VITE_PUSH_API_KEY in GitHub / .env)
+# Optional var ALLOWED_ORIGINS=https://time.maharder.de,http://localhost:3001

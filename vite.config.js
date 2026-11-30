@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => {
         define: {
             'process.env.VITE_VAPID_PUBLIC_KEY': JSON.stringify(env.VITE_VAPID_PUBLIC_KEY || ''),
             'process.env.VITE_PUSH_API_URL': JSON.stringify(env.VITE_PUSH_API_URL || ''),
+            'process.env.VITE_PUSH_API_KEY': JSON.stringify(env.VITE_PUSH_API_KEY || ''),
         },
     };
 });

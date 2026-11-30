@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {getWorkDays} from '../constants/workDays';
 import {calculateEndTime} from '../utils/timeUtils';
 import {useTimeTracking} from '../hooks/useTimeTracking';
@@ -12,7 +12,7 @@ import {
     requestNotificationPermission,
     NotificationPermissionState,
 } from '../utils/notificationMilestones';
-import { syncDayPushSchedule } from '../utils/pushClient';
+import { milestonesFingerprint, syncDayPushSchedule } from '../utils/pushClient';
 
 // Components
 import Settings from './Settings';
@@ -80,6 +80,7 @@ const HomePage: React.FC = () => {
 
     const [notificationPermission, setNotificationPermission] =
         useState<NotificationPermissionState>(() => getNotificationPermission());
+    const lastScheduleFingerprintRef = useRef<string>('');
 
     const milestones = useMemo(
         () =>
@@ -113,6 +114,9 @@ const HomePage: React.FC = () => {
 
     useEffect(() => {
         if (notificationPermission !== 'granted') return;
+        const fingerprint = milestonesFingerprint(milestones);
+        if (fingerprint === lastScheduleFingerprintRef.current) return;
+        lastScheduleFingerprintRef.current = fingerprint;
         void syncDayPushSchedule(notificationPermission, milestones);
     }, [notificationPermission, milestones]);
 
@@ -120,6 +124,8 @@ const HomePage: React.FC = () => {
         const result = await requestNotificationPermission();
         setNotificationPermission(result);
         if (result === 'granted') {
+            const fingerprint = milestonesFingerprint(milestones);
+            lastScheduleFingerprintRef.current = fingerprint;
             void syncDayPushSchedule(result, milestones);
         }
     }, [milestones]);

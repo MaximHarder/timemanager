@@ -90,6 +90,7 @@ jobs:
           # Öffentliche Client-Werte (siehe .env.example). Privatschlüssel nur in Cloudflare Secrets.
           VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
           VITE_PUSH_API_URL: ${{ secrets.VITE_PUSH_API_URL }}
+          VITE_PUSH_API_KEY: ${{ secrets.VITE_PUSH_API_KEY }}
         run: npm run build
 
       - name: Generate deployment version

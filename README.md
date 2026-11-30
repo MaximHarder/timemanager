@@ -113,9 +113,11 @@ In `.env` (siehe `.env.example`):
 ```bash
 VITE_VAPID_PUBLIC_KEY=<öffentlicher VAPID-Schlüssel>
 VITE_PUSH_API_URL=https://<dein-worker>.workers.dev
+VITE_PUSH_API_KEY=<gleicher Wert wie Cloudflare-Secret PUSH_API_KEY>
 ```
 
-Private VAPID-Schlüssel **nicht** ins Git legen.
+Private VAPID-Schlüssel **nicht** ins Git legen.  
+`VITE_PUSH_API_KEY` landet im Browser-Bundle — das hält nur ungezielte Zugriffe ab, kein vollständiger Schutz.
 
 ### Worker ausrollen
 
@@ -127,10 +129,11 @@ npx wrangler kv namespace create PUSH_KV
 npx wrangler secret put VAPID_PUBLIC_KEY
 npx wrangler secret put VAPID_PRIVATE_KEY
 npx wrangler secret put VAPID_SUBJECT
+npx wrangler secret put PUSH_API_KEY
 npm run deploy
 ```
 
-Cron prüft einmal pro Minute fällige Erinnerungen und sendet Web Push.
+Cron prüft alle **fünf Minuten** fällige Erinnerungen und sendet Web Push.
 
 ## 🚀 Deployment
 
@@ -167,6 +170,7 @@ Die folgenden Secrets müssen im Repository konfiguriert werden:
 | FTP_SERVER   | FTP-Server Hostname oder IP | `ftp.example.com` |
 | VITE_VAPID_PUBLIC_KEY | Öffentlicher VAPID-Schlüssel (Web Push) | `BN…` |
 | VITE_PUSH_API_URL | URL des Cloudflare Push-Workers | `https://timemanager-push.…workers.dev` |
+| VITE_PUSH_API_KEY | Gleicher Wert wie Worker-Secret `PUSH_API_KEY` | langer Zufallsstring |
 
 **Konfiguration**: Repository Settings → Secrets and variables → Actions → New repository secret  
 (oder unter Environment **FTP**, weil der Deploy-Job `environment: FTP` nutzt)

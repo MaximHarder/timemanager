@@ -11,6 +11,15 @@ function vapidPublicKey(): string {
   return getPublicEnv('VITE_VAPID_PUBLIC_KEY');
 }
 
+function pushApiKey(): string {
+  return getPublicEnv('VITE_PUSH_API_KEY');
+}
+
+/** Stable fingerprint so callers can skip unchanged schedule posts. */
+export function milestonesFingerprint(milestones: NotificationMilestone[]): string {
+  return milestones.map((m) => `${m.id}|${m.fireAtISO}|${m.type}`).join(';');
+}
+
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -48,11 +57,15 @@ export async function subscribeToPush(
 
 async function postJson(path: string, body: unknown): Promise<boolean> {
   const base = pushApiBase();
-  if (!base) return false;
+  const key = pushApiKey();
+  if (!base || !key) return false;
   try {
     const res = await fetch(`${base}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Push-Key': key,
+      },
       body: JSON.stringify(body),
     });
     return res.ok;
@@ -99,7 +112,7 @@ export async function syncDayPushSchedule(
   milestones: NotificationMilestone[]
 ): Promise<boolean> {
   if (permission !== 'granted') return false;
-  if (!vapidPublicKey() || !pushApiBase()) return false;
+  if (!vapidPublicKey() || !pushApiBase() || !pushApiKey()) return false;
 
   const registration = await registerPushServiceWorker();
   if (!registration) return false;
