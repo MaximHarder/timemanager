@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { formatMinutesForDisplay } from '../utils/userSettingsUtils';
-import { loadStateFromLocalStorage, calculateWorkedTime, calculateEndTime, formatTimeFromMinutes } from '../utils/timeUtils';
+import { loadStateFromLocalStorage, calculateWorkedTime, calculateEndTime, formatClockTime } from '../utils/timeUtils';
 import { getActiveBreak, getDisplayMode } from '../utils/breakUtils';
 import { errorUtils } from '../utils/errorUtils';
 import { Break } from '../interfaces/break';
@@ -138,8 +138,7 @@ const PopupPage: React.FC = () => {
         if (!(activeBreak.end instanceof Date) || isNaN(activeBreak.end.getTime())) {
           return null;
         }
-        const breakEndMinutes = activeBreak.end.getHours() * 60 + activeBreak.end.getMinutes();
-        return formatTimeFromMinutes(breakEndMinutes);
+        return formatClockTime(activeBreak.end);
       } catch (error) {
         return null;
       }

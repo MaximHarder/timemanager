@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Break } from '../interfaces/break';
 import { getPlans } from '../constants/plans';
 import { getWorkDays } from '../constants/workDays';
-import { calculateWorkedTime, saveStateToLocalStorage, loadStateFromLocalStorage } from '../utils/timeUtils';
+import { calculateWorkedTime, saveStateToLocalStorage, loadStateFromLocalStorage, formatTimeInputValue } from '../utils/timeUtils';
 import { validateWorkTime, validateBreakOverlap, ValidationResult } from '../utils/validationUtils';
 import { getDefaultBreaks } from '../utils/userSettingsUtils';
 import { getActiveBreak } from '../utils/breakUtils';
@@ -15,6 +15,8 @@ export interface TimeTrackingState {
   workedMinutes: number;
   breaks: Break[];
   plannedWork: number;
+  plannedEndTime: string | null;
+  plannedOvertimeMinutes: number;
   warnings: string[];
 }
 
@@ -22,6 +24,8 @@ export interface TimeTrackingActions {
   setPlan: (plan: string) => void;
   setManualStart: (time: string) => void;
   setPlannedWork: (minutes: number) => void;
+  setPlannedEndTime: (time: string | null) => void;
+  setPlannedOvertimeMinutes: (minutes: number) => void;
   start: () => void;
   pause: () => void;
   resume: () => void;
@@ -55,11 +59,17 @@ export const useTimeTracking = (): [TimeTrackingState, TimeTrackingActions] => {
   const [status, setStatus] = useState<'stopped' | 'running' | 'paused'>(savedState?.status || 'stopped');
   const [startTime, setStartTime] = useState<Date | null>(savedState?.startTime || null);
   const [manualStart, setManualStart] = useState<string>(
-    savedState?.manualStart || today.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+    savedState?.manualStart || formatTimeInputValue(today)
   );
   const [workedMinutes, setWorkedMinutes] = useState<number>(savedState?.workedMinutes || 0);
   const [breaks, setBreaks] = useState<Break[]>(savedState?.breaks || createDefaultBreaks());
   const [plannedWork, setPlannedWork] = useState<number>(savedState?.plannedWork || minWorkMinutes || 480);
+  const [plannedEndTime, setPlannedEndTimeState] = useState<string | null>(
+    savedState?.plannedEndTime ?? null
+  );
+  const [plannedOvertimeMinutes, setPlannedOvertimeMinutesState] = useState<number>(
+    savedState?.plannedOvertimeMinutes ?? 0
+  );
   const [warnings, setWarnings] = useState<string[]>([]);
 
   // Calculate total break time
@@ -253,10 +263,12 @@ export const useTimeTracking = (): [TimeTrackingState, TimeTrackingActions] => {
       workedMinutes,
       breaks,
       plannedWork,
+      plannedEndTime,
+      plannedOvertimeMinutes,
       warnings
     };
     saveStateToLocalStorage(state);
-  }, [plan, status, startTime, manualStart, workedMinutes, breaks, plannedWork, warnings]);
+  }, [plan, status, startTime, manualStart, workedMinutes, breaks, plannedWork, plannedEndTime, plannedOvertimeMinutes, warnings]);
 
   // Actions
   const start = useCallback(() => {
@@ -375,10 +387,12 @@ export const useTimeTracking = (): [TimeTrackingState, TimeTrackingActions] => {
       setStatus('stopped');
       setStartTime(null);
       const currentTime = new Date();
-      setManualStart(currentTime.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }));
+      setManualStart(formatTimeInputValue(currentTime));
       setWorkedMinutes(0);
       setBreaks(createDefaultBreaks());
       setPlannedWork(minWorkMinutes || 480);
+      setPlannedEndTimeState(null);
+      setPlannedOvertimeMinutesState(0);
       setWarnings([]);
       
       // Seite neu laden um sicherzustellen, dass alle Daten gelöscht sind
@@ -472,6 +486,14 @@ export const useTimeTracking = (): [TimeTrackingState, TimeTrackingActions] => {
     // Validation will be triggered automatically by useEffect
   }, [minWorkMinutes]);
 
+  const setPlannedEndTime = useCallback((time: string | null) => {
+    setPlannedEndTimeState(time && time.trim() ? time : null);
+  }, []);
+
+  const setPlannedOvertimeMinutes = useCallback((minutes: number) => {
+    setPlannedOvertimeMinutesState(Math.max(0, Math.round(minutes) || 0));
+  }, []);
+
   return [
     // State
     {
@@ -482,6 +504,8 @@ export const useTimeTracking = (): [TimeTrackingState, TimeTrackingActions] => {
       workedMinutes,
       breaks,
       plannedWork,
+      plannedEndTime,
+      plannedOvertimeMinutes,
       warnings
     },
     // Actions
@@ -489,6 +513,8 @@ export const useTimeTracking = (): [TimeTrackingState, TimeTrackingActions] => {
       setPlan,
       setManualStart,
       setPlannedWork: setPlannedWorkMinutes,
+      setPlannedEndTime,
+      setPlannedOvertimeMinutes,
       start,
       pause,
       resume,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { getPlans } from '../constants/plans';
-import { formatTimeFromMinutes } from '../utils/timeUtils';
+import { formatClockTimeFromMinutes } from '../utils/timeUtils';
 
 interface PlanSelectorProps {
   selectedPlan: string;
@@ -33,8 +33,8 @@ const PlanSelector: React.FC<PlanSelectorProps> = ({
           >
             <p className="font-bold">{plans[planKey].name}</p>
             <p>
-              {formatTimeFromMinutes(plans[planKey].start)} - {formatTimeFromMinutes(plans[planKey].end)} Uhr 
-              (max. {formatTimeFromMinutes(plans[planKey].max)})
+              {formatClockTimeFromMinutes(plans[planKey].start)} - {formatClockTimeFromMinutes(plans[planKey].end)} Uhr 
+              (max. {formatClockTimeFromMinutes(plans[planKey].max)})
             </p>
           </button>
         ))}

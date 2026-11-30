@@ -505,6 +505,10 @@ jobs:
 
       - name: Build application
         id: build
+        env:
+          VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
+          VITE_PUSH_API_URL: ${{ secrets.VITE_PUSH_API_URL }}
+          VITE_PUSH_API_KEY: ${{ secrets.VITE_PUSH_API_KEY }}
         run: npm run build
 
       - name: Create ZIP archive

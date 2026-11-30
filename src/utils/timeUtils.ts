@@ -137,22 +137,20 @@ export const calculateWorkedTime = (
 };
 
 /**
- * Calculates the expected end time based on planned work and breaks
- * Accounts for active breaks by freezing time during breaks
+ * Projected end as Date (null if not running / no start).
+ * Accounts for completed, upcoming, duration, and active breaks.
  */
-export const calculateEndTime = (
-  startTime: Date | null, 
-  breaks: Break[], 
-  plannedWork: number, 
+export const calculateEndTimeDate = (
+  startTime: Date | null,
+  breaks: Break[],
+  plannedWork: number,
   workedMinutes: number,
   status: 'stopped' | 'running' | 'paused'
-): string => {
-  if (!startTime || status === 'stopped') return '-';
+): Date | null => {
+  if (!startTime || status === 'stopped') return null;
 
   const now = new Date();
-  
-  // Ensure breaks have proper Date objects
-  // Normalize break dates to match the startTime date (same day)
+
   const validBreaks = breaks.filter((b) => {
     if (!b.start || !b.end) return false;
     const start = b.start instanceof Date ? b.start : new Date(b.start);
@@ -161,8 +159,7 @@ export const calculateEndTime = (
   }).map((b) => {
     const start = b.start instanceof Date ? b.start : new Date(b.start!);
     const end = b.end instanceof Date ? b.end : new Date(b.end!);
-    
-    // Normalize break dates to match startTime date (same day)
+
     const normalizedStart = new Date(
       startTime.getFullYear(),
       startTime.getMonth(),
@@ -172,7 +169,7 @@ export const calculateEndTime = (
       start.getSeconds(),
       start.getMilliseconds()
     );
-    
+
     const normalizedEnd = new Date(
       startTime.getFullYear(),
       startTime.getMonth(),
@@ -182,53 +179,65 @@ export const calculateEndTime = (
       end.getSeconds(),
       end.getMilliseconds()
     );
-    
+
     return {
       ...b,
       start: normalizedStart,
       end: normalizedEnd
     };
   });
-  
-  // Check if there's currently an active break
+
   const activeBreak = getActiveBreak(validBreaks, now);
-  
-  // Calculate total break time (completed breaks only)
+
   const completedBreakTime = validBreaks.reduce((sum, b) => {
     if (b.start && b.end && now >= b.end) {
-      // Only count completed breaks
       return sum + (b.end.getTime() - b.start.getTime()) / 1000 / 60;
     }
     return sum;
   }, 0);
-  
-  // Add duration-based breaks (breaks without start/end times)
+
+  const upcomingBreakTime = validBreaks.reduce((sum, b) => {
+    if (b.start && b.end && now < b.start) {
+      return sum + (b.end.getTime() - b.start.getTime()) / 1000 / 60;
+    }
+    return sum;
+  }, 0);
+
   const durationBreaks = breaks.filter((b) => !b.start && !b.end && b.duration);
   const durationBreakTime = durationBreaks.reduce((sum, b) => sum + (b.duration || 0), 0);
-  
-  const totalBreakTime = completedBreakTime + durationBreakTime;
-  
-  // Calculate remaining work time
+
+  const totalBreakTime = completedBreakTime + upcomingBreakTime + durationBreakTime;
   const remaining = plannedWork - workedMinutes;
-  
-  // Calculate base end time: start time + worked time + remaining time + all completed breaks
-  // This accounts for the fact that workedMinutes already excludes break time
+
   let endTime = new Date(
     startTime.getTime() + (workedMinutes + remaining + totalBreakTime) * 60 * 1000
   );
-  
-  // If there's an active break, add the time until break ends to the end time
+
   if (activeBreak && activeBreak.end) {
     const breakEndTime = activeBreak.end.getTime();
-    const remainingBreakTime = breakEndTime > now.getTime() 
-      ? (breakEndTime - now.getTime()) / 1000 / 60 
+    const remainingBreakTime = breakEndTime > now.getTime()
+      ? (breakEndTime - now.getTime()) / 1000 / 60
       : 0;
-    
-    // Add the remaining break time to shift the end time forward
     endTime = new Date(endTime.getTime() + remainingBreakTime * 60 * 1000);
   }
 
-  return endTime.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  return endTime;
+};
+
+/**
+ * Calculates the expected end time based on planned work and breaks
+ * Accounts for active breaks by freezing time during breaks
+ */
+export const calculateEndTime = (
+  startTime: Date | null,
+  breaks: Break[],
+  plannedWork: number,
+  workedMinutes: number,
+  status: 'stopped' | 'running' | 'paused'
+): string => {
+  const endTime = calculateEndTimeDate(startTime, breaks, plannedWork, workedMinutes, status);
+  if (!endTime) return '-';
+  return formatClockTime(endTime);
 };
 
 /**
@@ -282,6 +291,37 @@ export const formatTimeFromMinutes = (minutes: number): string => {
 };
 
 /**
+ * Formats a Date as clock time using the browser/environment locale.
+ */
+export const formatClockTime = (date: Date): string => {
+  const locale =
+    typeof navigator !== 'undefined' && navigator.language
+      ? navigator.language
+      : undefined;
+  return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+};
+
+/**
+ * Formats minutes-of-day as clock time using the browser/environment locale.
+ */
+export const formatClockTimeFromMinutes = (minutes: number): string => {
+  const hours = Math.floor(minutes / 60) % 24;
+  const mins = Math.floor(minutes % 60);
+  const date = new Date(2000, 0, 1, hours, mins, 0, 0);
+  return formatClockTime(date);
+};
+
+/**
+ * Formats a Date as HH:mm for HTML type="time" inputs (always 24h).
+ */
+export const formatTimeInputValue = (date: Date): string => {
+  return `${date.getHours().toString().padStart(2, '0')}:${date
+    .getMinutes()
+    .toString()
+    .padStart(2, '0')}`;
+};
+
+/**
  * Saves time tracking state to localStorage
  */
 export const saveStateToLocalStorage = (state: any): void => {
@@ -289,6 +329,7 @@ export const saveStateToLocalStorage = (state: any): void => {
     // Convert Date objects to ISO strings for storage
     const stateToSave = {
       ...state,
+      savedDay: new Date().toDateString(),
       startTime: state.startTime ? state.startTime.toISOString() : null,
       breaks: state.breaks.map((b: any) => ({
         ...b,
@@ -312,8 +353,10 @@ export const loadStateFromLocalStorage = (): any | null => {
 
     const parsedState = JSON.parse(savedState);
 
-    // Check if the saved state is from today
-    const savedDate = parsedState.startTime ? new Date(parsedState.startTime).toDateString() : null;
+    // Check if the saved state is from today (savedDay, else startTime for older saves)
+    const savedDate =
+      parsedState.savedDay ||
+      (parsedState.startTime ? new Date(parsedState.startTime).toDateString() : null);
     const today = new Date().toDateString();
 
     if (savedDate !== today) {

@@ -2,7 +2,7 @@
 
 Eine simple und moderne React-basierte Web-Anwendung zur exakten Erfassung von Arbeitszeiten mit vollständiger Einhaltung des deutschen Arbeitszeitschutzgesetzes (ArbZG) und DSGVO-Konformität.
 
-![Deployment Status](https://github.com/Gokujo/timemanager/actions/workflows/deploy-ftp.yml/badge.svg)
+![Deployment Status](https://github.com/MaximHarder/timemanager/actions/workflows/deploy-ftp.yml/badge.svg)
 
 ## 🎯 Features
 
@@ -70,7 +70,7 @@ npm install
 
 #### 1. Release herunterladen
 
-Den [letzten Release](https://github.com/Gokujo/timemanager/releases/latest) herunterladen
+Den [letzten Release](https://github.com/MaximHarder/timemanager/releases/latest) herunterladen
 
 #### 2. Entpacken und nutzen
 
@@ -101,6 +101,39 @@ npm run preview
 ```
 
 Vorschau des Builds unter `http://localhost:3001`. Oder unter `https://time.maharder.de`.
+
+## 🔔 Web Push (Cloudflare Worker)
+
+Tageserinnerungen (Pause, geplantes/voraussichtliches Ende, Überstunden, Max) laufen über einen Service Worker und einen Cloudflare Worker.
+
+### Client-Umgebung
+
+In `.env` (siehe `.env.example`):
+
+```bash
+VITE_VAPID_PUBLIC_KEY=<öffentlicher VAPID-Schlüssel>
+VITE_PUSH_API_URL=https://<dein-worker>.workers.dev
+VITE_PUSH_API_KEY=<gleicher Wert wie Cloudflare-Secret PUSH_API_KEY>
+```
+
+Private VAPID-Schlüssel **nicht** ins Git legen.  
+`VITE_PUSH_API_KEY` landet im Browser-Bundle — das hält nur ungezielte Zugriffe ab, kein vollständiger Schutz.
+
+### Worker ausrollen
+
+```bash
+cd workers/push
+npm install
+npx wrangler kv namespace create PUSH_KV
+# ID in wrangler.toml eintragen
+npx wrangler secret put VAPID_PUBLIC_KEY
+npx wrangler secret put VAPID_PRIVATE_KEY
+npx wrangler secret put VAPID_SUBJECT
+npx wrangler secret put PUSH_API_KEY
+npm run deploy
+```
+
+Cron prüft alle **fünf Minuten** fällige Erinnerungen und sendet Web Push.
 
 ## 🚀 Deployment
 
@@ -135,8 +168,14 @@ Die folgenden Secrets müssen im Repository konfiguriert werden:
 | FTP_USER     | FTP-Benutzername            | `myuser`          |
 | FTP_PASSWORD | FTP-Passwort                | `mypassword123`   |
 | FTP_SERVER   | FTP-Server Hostname oder IP | `ftp.example.com` |
+| VITE_VAPID_PUBLIC_KEY | Öffentlicher VAPID-Schlüssel (Web Push) | `BN…` |
+| VITE_PUSH_API_URL | URL des Cloudflare Push-Workers | `https://timemanager-push.…workers.dev` |
+| VITE_PUSH_API_KEY | Gleicher Wert wie Worker-Secret `PUSH_API_KEY` | langer Zufallsstring |
 
-**Konfiguration**: Repository Settings → Secrets and variables → Actions → New repository secret
+**Konfiguration**: Repository Settings → Secrets and variables → Actions → New repository secret  
+(oder unter Environment **FTP**, weil der Deploy-Job `environment: FTP` nutzt)
+
+Privatschlüssel (`VAPID_PRIVATE_KEY`) **nicht** hier — nur als Cloudflare Worker Secret.
 
 ### Dateien-Erhaltung
 
@@ -150,6 +189,10 @@ Alle anderen Dateien werden vor dem Upload gelöscht (Clean Slate Deployment).
 ### Deployment-Status
 
 Den aktuellen Deployment-Status können Sie in der GitHub Actions Registerkarte einsehen.
+
+## 🔐 Sicherheit
+
+Unterstützte Versionen und private Meldung von Schwachstellen: siehe [SECURITY.md](./SECURITY.md).
 
 ## 🧪 Tests
 
