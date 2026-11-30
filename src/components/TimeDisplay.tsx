@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {formatMinutesCompact, formatMinutesReadable, formatSecondsReadable} from '../utils/userSettingsUtils';
 import {getActiveBreak, getDisplayMode} from '../utils/breakUtils';
-import {formatTimeFromMinutes} from '../utils/timeUtils';
+import {formatClockTime} from '../utils/timeUtils';
 import {Break} from '../interfaces/break';
 
 interface TimeDisplayProps {
@@ -251,8 +251,7 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({
                 if (!(activeBreak.end instanceof Date) || isNaN(activeBreak.end.getTime())) {
                     return null;
                 }
-                const breakEndMinutes = activeBreak.end.getHours() * 60 + activeBreak.end.getMinutes();
-                return formatTimeFromMinutes(breakEndMinutes);
+                return formatClockTime(activeBreak.end);
             } catch (error) {
                 // Silently handle formatting errors
                 return null;

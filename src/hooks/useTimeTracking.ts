@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Break } from '../interfaces/break';
 import { getPlans } from '../constants/plans';
 import { getWorkDays } from '../constants/workDays';
-import { calculateWorkedTime, saveStateToLocalStorage, loadStateFromLocalStorage } from '../utils/timeUtils';
+import { calculateWorkedTime, saveStateToLocalStorage, loadStateFromLocalStorage, formatTimeInputValue } from '../utils/timeUtils';
 import { validateWorkTime, validateBreakOverlap, ValidationResult } from '../utils/validationUtils';
 import { getDefaultBreaks } from '../utils/userSettingsUtils';
 import { getActiveBreak } from '../utils/breakUtils';
@@ -55,7 +55,7 @@ export const useTimeTracking = (): [TimeTrackingState, TimeTrackingActions] => {
   const [status, setStatus] = useState<'stopped' | 'running' | 'paused'>(savedState?.status || 'stopped');
   const [startTime, setStartTime] = useState<Date | null>(savedState?.startTime || null);
   const [manualStart, setManualStart] = useState<string>(
-    savedState?.manualStart || today.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+    savedState?.manualStart || formatTimeInputValue(today)
   );
   const [workedMinutes, setWorkedMinutes] = useState<number>(savedState?.workedMinutes || 0);
   const [breaks, setBreaks] = useState<Break[]>(savedState?.breaks || createDefaultBreaks());
@@ -375,7 +375,7 @@ export const useTimeTracking = (): [TimeTrackingState, TimeTrackingActions] => {
       setStatus('stopped');
       setStartTime(null);
       const currentTime = new Date();
-      setManualStart(currentTime.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }));
+      setManualStart(formatTimeInputValue(currentTime));
       setWorkedMinutes(0);
       setBreaks(createDefaultBreaks());
       setPlannedWork(minWorkMinutes || 480);

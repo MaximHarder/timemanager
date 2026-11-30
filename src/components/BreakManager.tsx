@@ -1,6 +1,6 @@
 import React from 'react';
 import {Break} from '../interfaces/break';
-import {formatMinutes} from '../utils/timeUtils';
+import {formatMinutes, formatTimeInputValue} from '../utils/timeUtils';
 
 interface BreakManagerProps {
     breaks: Break[];
@@ -43,14 +43,14 @@ const BreakManager: React.FC<BreakManagerProps> = ({
                     <div key={index} className="flex items-center gap-4 mb-2">
                         <input
                             type="time"
-                            value={breakItem.start ? breakItem.start.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : ''}
+                            value={breakItem.start ? formatTimeInputValue(breakItem.start) : ''}
                             onChange={(e) => onUpdateBreakStart(index, e.target.value)}
                             className="w-24 rounded-lg bg-white/10 text-white border border-white/20 px-3 py-2 outline-none focus:border-white/40 focus:ring-0"
                             title="Pausenbeginn (HH:MM)"
                         />
                         <input
                             type="time"
-                            value={breakItem.end ? breakItem.end.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : ''}
+                            value={breakItem.end ? formatTimeInputValue(breakItem.end) : ''}
                             onChange={(e) => onUpdateBreakEnd(index, e.target.value)}
                             className="w-24 rounded-lg bg-white/10 text-white border border-white/20 px-3 py-2 outline-none focus:border-white/40 focus:ring-0"
                             title="Pausenende (HH:MM)"

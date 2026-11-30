@@ -1,7 +1,7 @@
 /**
  * calculateEndTime — planned future breaks must shift projected end.
  */
-import { calculateEndTime } from './timeUtils';
+import { calculateEndTime, formatClockTime } from './timeUtils';
 import { Break } from '../interfaces/break';
 
 describe('calculateEndTime', () => {
@@ -32,11 +32,6 @@ describe('calculateEndTime', () => {
     const endTime = calculateEndTime(startTime, breaks, 480, 0, 'running');
 
     // 07:46 + 8h work + 45m future breaks = 16:31
-    expect(endTime).toBe(
-      new Date('2025-11-05T16:31:00').toLocaleTimeString('de-DE', {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    );
+    expect(endTime).toBe(formatClockTime(new Date('2025-11-05T16:31:00')));
   });
 });

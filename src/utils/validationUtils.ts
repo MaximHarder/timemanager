@@ -1,7 +1,7 @@
 import { Break } from "../interfaces/break";
 import { Plan } from "../interfaces/plan";
 import { getWorkDays, DAY_NAMES } from "../constants/workDays";
-import { calculatePresenceTime, calculateTotalBreakTime } from "./timeUtils";
+import { calculatePresenceTime, calculateTotalBreakTime, formatClockTime, formatClockTimeFromMinutes } from "./timeUtils";
 
 export interface ValidationResult {
   isValid: boolean;
@@ -59,7 +59,7 @@ export const validateWorkTime = (
     const endTimeMinutes = endTimeDate.getHours() * 60 + endTimeDate.getMinutes();
 
     if (endTimeMinutes > plan.end) {
-      warnings.push(`Vorauss. Arbeitsende (${endTimeDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}) darf ${plan.name} Endzeit (${Math.floor(plan.end / 60)}:${(plan.end % 60).toString().padStart(2, '0')}) nicht überschreiten!`);
+      warnings.push(`Vorauss. Arbeitsende (${formatClockTime(endTimeDate)}) darf ${plan.name} Endzeit (${formatClockTimeFromMinutes(plan.end)}) nicht überschreiten!`);
     }
   }
 
@@ -156,7 +156,7 @@ export const validateBreakOverlap = (
                      newEnd.getTime() <= existingEnd.getTime());
 
     if (overlaps) {
-      errors.push(`Die Pause überlappt mit einer bestehenden Pause (${existingStart.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} - ${existingEnd.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })})`);
+      errors.push(`Die Pause überlappt mit einer bestehenden Pause (${formatClockTime(existingStart)} - ${formatClockTime(existingEnd)})`);
       break;
     }
   }

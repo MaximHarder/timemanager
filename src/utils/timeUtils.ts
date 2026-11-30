@@ -235,7 +235,7 @@ export const calculateEndTime = (
     endTime = new Date(endTime.getTime() + remainingBreakTime * 60 * 1000);
   }
 
-  return endTime.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  return formatClockTime(endTime);
 };
 
 /**
@@ -286,6 +286,37 @@ export const formatTimeFromMinutes = (minutes: number): string => {
   const hours = Math.floor(minutes / 60);
   const mins = Math.floor(minutes % 60);
   return `${hours}:${mins.toString().padStart(2, '0')}`;
+};
+
+/**
+ * Formats a Date as clock time using the browser/environment locale.
+ */
+export const formatClockTime = (date: Date): string => {
+  const locale =
+    typeof navigator !== 'undefined' && navigator.language
+      ? navigator.language
+      : undefined;
+  return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+};
+
+/**
+ * Formats minutes-of-day as clock time using the browser/environment locale.
+ */
+export const formatClockTimeFromMinutes = (minutes: number): string => {
+  const hours = Math.floor(minutes / 60) % 24;
+  const mins = Math.floor(minutes % 60);
+  const date = new Date(2000, 0, 1, hours, mins, 0, 0);
+  return formatClockTime(date);
+};
+
+/**
+ * Formats a Date as HH:mm for HTML type="time" inputs (always 24h).
+ */
+export const formatTimeInputValue = (date: Date): string => {
+  return `${date.getHours().toString().padStart(2, '0')}:${date
+    .getMinutes()
+    .toString()
+    .padStart(2, '0')}`;
 };
 
 /**
