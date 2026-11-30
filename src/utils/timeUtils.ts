@@ -193,20 +193,27 @@ export const calculateEndTime = (
   // Check if there's currently an active break
   const activeBreak = getActiveBreak(validBreaks, now);
   
-  // Calculate total break time (completed breaks only)
+  // Completed breaks (fully in the past)
   const completedBreakTime = validBreaks.reduce((sum, b) => {
     if (b.start && b.end && now >= b.end) {
-      // Only count completed breaks
+      return sum + (b.end.getTime() - b.start.getTime()) / 1000 / 60;
+    }
+    return sum;
+  }, 0);
+
+  // Planned breaks that have not started yet (still shift the projected end)
+  const upcomingBreakTime = validBreaks.reduce((sum, b) => {
+    if (b.start && b.end && now < b.start) {
       return sum + (b.end.getTime() - b.start.getTime()) / 1000 / 60;
     }
     return sum;
   }, 0);
   
-  // Add duration-based breaks (breaks without start/end times)
+  // Duration-only breaks (no start/end clock times)
   const durationBreaks = breaks.filter((b) => !b.start && !b.end && b.duration);
   const durationBreakTime = durationBreaks.reduce((sum, b) => sum + (b.duration || 0), 0);
   
-  const totalBreakTime = completedBreakTime + durationBreakTime;
+  const totalBreakTime = completedBreakTime + upcomingBreakTime + durationBreakTime;
   
   // Calculate remaining work time
   const remaining = plannedWork - workedMinutes;
