@@ -132,6 +132,40 @@ const HomePage: React.FC = () => {
                 onPlannedWorkChange={actions.setPlannedWork}
             />
 
+            <div className="mb-6 p-4 bg-white/10 rounded-xl text-white shadow-sm ring-1 ring-white/10">
+                <h2 className="text-xl font-semibold text-white mb-3">Tagesplan</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label className="text-white block mb-1" htmlFor="planned-end-time">
+                            Geplantes Arbeitsende
+                        </label>
+                        <input
+                            id="planned-end-time"
+                            type="time"
+                            value={state.plannedEndTime || ''}
+                            onChange={(e) => actions.setPlannedEndTime(e.target.value || null)}
+                            className="w-full rounded-lg bg-white/10 text-white border border-white/20 px-3 py-2 outline-none focus:border-white/40 focus:ring-0"
+                            title="Geplantes Arbeitsende (HH:MM), leer = Voraussicht"
+                        />
+                    </div>
+                    <div>
+                        <label className="text-white block mb-1" htmlFor="planned-overtime">
+                            Geplante Überstunden (Minuten)
+                        </label>
+                        <input
+                            id="planned-overtime"
+                            type="number"
+                            min={0}
+                            step={1}
+                            value={state.plannedOvertimeMinutes}
+                            onChange={(e) => actions.setPlannedOvertimeMinutes(Number(e.target.value))}
+                            className="w-full rounded-lg bg-white/10 text-white border border-white/20 px-3 py-2 outline-none focus:border-white/40 focus:ring-0"
+                            title="Geplante Überstunden als Dauer in Minuten"
+                        />
+                    </div>
+                </div>
+            </div>
+
             <div className="mb-4">
                 <TimeDisplay
                     workedMinutes={state.workedMinutes}
@@ -139,6 +173,7 @@ const HomePage: React.FC = () => {
                     endTime={endTime()}
                     breaks={state.breaks}
                     startTime={state.startTime}
+                    plannedEndTime={state.plannedEndTime}
                 />
                 <div className="flex justify-center mt-2">
                     <button

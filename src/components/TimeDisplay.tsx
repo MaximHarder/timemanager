@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {formatMinutesCompact, formatMinutesReadable, formatSecondsReadable} from '../utils/userSettingsUtils';
 import {getActiveBreak, getDisplayMode} from '../utils/breakUtils';
-import {formatClockTime} from '../utils/timeUtils';
+import {formatClockTime, formatClockTimeFromMinutes} from '../utils/timeUtils';
 import {Break} from '../interfaces/break';
 
 interface TimeDisplayProps {
@@ -10,6 +10,8 @@ interface TimeDisplayProps {
     endTime: string;
     breaks?: Break[];
     startTime?: Date | null;
+    /** HH:MM when set — replaces projected end in the big clock */
+    plannedEndTime?: string | null;
 }
 
 const TimeDisplay: React.FC<TimeDisplayProps> = ({
@@ -17,7 +19,8 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({
                                                      plannedWork,
                                                      endTime,
                                                      breaks = [],
-                                                     startTime = null
+                                                     startTime = null,
+                                                     plannedEndTime = null
                                                  }) => {
     const [currentTime, setCurrentTime] = useState(new Date());
     
@@ -243,6 +246,23 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({
 
     const displayMode = getDisplayMode(activeBreak);
 
+    const endDisplay = useMemo(() => {
+        if (plannedEndTime) {
+            const [h, m] = plannedEndTime.split(':').map(Number);
+            const displayEnd = formatClockTimeFromMinutes((h || 0) * 60 + (m || 0));
+            return {
+                label: 'Geplantes Arbeitsende',
+                aria: `Geplantes Arbeitsende: ${displayEnd}`,
+                value: displayEnd,
+            };
+        }
+        return {
+            label: 'Vorauss. Arbeitsende',
+            aria: `Voraussichtliches Arbeitsende: ${endTime}`,
+            value: endTime,
+        };
+    }, [plannedEndTime, endTime]);
+
     // Format break end time for display - using utility function with error handling
     const breakEndTimeString = useMemo(() => {
         if (displayMode === 'break' && activeBreak && activeBreak.end) {
@@ -309,10 +329,10 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({
                 <div 
                     className="p-4 bg-white/20 rounded-xl text-white shadow-sm ring-1 ring-white/10"
                     role="status"
-                    aria-label={`Voraussichtliches Arbeitsende: ${endTime}`}
+                    aria-label={endDisplay.aria}
                 >
-                    <p className="text-sm">Vorauss. Arbeitsende</p>
-                    <p className="text-6xl font-bold">{endTime}</p>
+                    <p className="text-sm">{endDisplay.label}</p>
+                    <p className="text-6xl font-bold">{endDisplay.value}</p>
                 </div>
             </div>
         </div>

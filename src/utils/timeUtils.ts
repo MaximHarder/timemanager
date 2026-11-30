@@ -327,6 +327,7 @@ export const saveStateToLocalStorage = (state: any): void => {
     // Convert Date objects to ISO strings for storage
     const stateToSave = {
       ...state,
+      savedDay: new Date().toDateString(),
       startTime: state.startTime ? state.startTime.toISOString() : null,
       breaks: state.breaks.map((b: any) => ({
         ...b,
@@ -350,8 +351,10 @@ export const loadStateFromLocalStorage = (): any | null => {
 
     const parsedState = JSON.parse(savedState);
 
-    // Check if the saved state is from today
-    const savedDate = parsedState.startTime ? new Date(parsedState.startTime).toDateString() : null;
+    // Check if the saved state is from today (savedDay, else startTime for older saves)
+    const savedDate =
+      parsedState.savedDay ||
+      (parsedState.startTime ? new Date(parsedState.startTime).toDateString() : null);
     const today = new Date().toDateString();
 
     if (savedDate !== today) {
