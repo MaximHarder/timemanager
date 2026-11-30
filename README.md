@@ -102,6 +102,36 @@ npm run preview
 
 Vorschau des Builds unter `http://localhost:3001`. Oder unter `https://time.maharder.de`.
 
+## 🔔 Web Push (Cloudflare Worker)
+
+Tageserinnerungen (Pause, geplantes/voraussichtliches Ende, Überstunden, Max) laufen über einen Service Worker und einen Cloudflare Worker.
+
+### Client-Umgebung
+
+In `.env` (siehe `.env.example`):
+
+```bash
+VITE_VAPID_PUBLIC_KEY=<öffentlicher VAPID-Schlüssel>
+VITE_PUSH_API_URL=https://<dein-worker>.workers.dev
+```
+
+Private VAPID-Schlüssel **nicht** ins Git legen.
+
+### Worker ausrollen
+
+```bash
+cd workers/push
+npm install
+npx wrangler kv namespace create PUSH_KV
+# ID in wrangler.toml eintragen
+npx wrangler secret put VAPID_PUBLIC_KEY
+npx wrangler secret put VAPID_PRIVATE_KEY
+npx wrangler secret put VAPID_SUBJECT
+npm run deploy
+```
+
+Cron prüft einmal pro Minute fällige Erinnerungen und sendet Web Push.
+
 ## 🚀 Deployment
 
 Die Anwendung wird automatisch auf dem FTP-Server bereitgestellt, wenn Änderungen in den `main` Branch gemerged werden.
