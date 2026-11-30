@@ -1,4 +1,5 @@
 import { buildNotificationMilestones } from './notificationMilestones';
+import { milestonesFingerprint } from './pushClient';
 import { Break } from '../interfaces/break';
 
 describe('buildNotificationMilestones', () => {
@@ -75,4 +76,22 @@ describe('buildNotificationMilestones', () => {
       })
     ).toEqual([]);
   });
+
+  it('keeps projected_end fingerprint stable across sub-minute workedMinutes', () => {
+    const base = {
+      startTime,
+      breaks: [] as Break[],
+      plannedWork: 480,
+      status: 'running' as const,
+      plannedEndTime: null,
+      plannedOvertimeMinutes: 0,
+      planMaxMinutes: 600,
+      overrideActive: false,
+      now,
+    };
+    const a = buildNotificationMilestones({ ...base, workedMinutes: 30 });
+    const b = buildNotificationMilestones({ ...base, workedMinutes: 30.9 });
+    expect(milestonesFingerprint(a)).toBe(milestonesFingerprint(b));
+  });
 });
+

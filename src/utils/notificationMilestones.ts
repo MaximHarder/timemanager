@@ -41,6 +41,19 @@ function dayClock(base: Date, hhmm: string): Date {
   );
 }
 
+/** Whole-minute fire time so schedule fingerprints stay stable within a minute. */
+function floorToMinute(date: Date): Date {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    date.getHours(),
+    date.getMinutes(),
+    0,
+    0
+  );
+}
+
 function pushIfFuture(
   list: NotificationMilestone[],
   id: string,
@@ -48,8 +61,9 @@ function pushIfFuture(
   fireAt: Date,
   now: Date
 ): void {
-  if (fireAt.getTime() > now.getTime()) {
-    list.push({ id, type, fireAtISO: fireAt.toISOString() });
+  const slotted = floorToMinute(fireAt);
+  if (slotted.getTime() > now.getTime()) {
+    list.push({ id, type, fireAtISO: slotted.toISOString() });
   }
 }
 

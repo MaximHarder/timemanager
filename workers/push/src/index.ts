@@ -73,7 +73,14 @@ function json(env: Env, request: Request, data: unknown, status = 200): Response
 
 function requirePushKey(request: Request, env: Env): boolean {
   if (!env.PUSH_API_KEY) return false;
-  return request.headers.get('X-Push-Key') === env.PUSH_API_KEY;
+  const provided = request.headers.get('X-Push-Key') || '';
+  const expected = env.PUSH_API_KEY;
+  if (provided.length !== expected.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < expected.length; i++) {
+    mismatch |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
+  }
+  return mismatch === 0;
 }
 
 async function endpointHash(endpoint: string): Promise<string> {
@@ -173,60 +180,69 @@ async function sendDueMilestones(env: Env): Promise<void> {
 
   const today = new Date().toISOString().slice(0, 10);
   const now = Date.now();
-  const listed = await env.PUSH_KV.list({ prefix: `day:${today}:` });
+  let cursor: string | undefined;
 
-  for (const key of listed.keys) {
-    const raw = await env.PUSH_KV.get(key.name);
-    if (!raw) continue;
-    let schedule: DaySchedule;
-    try {
-      schedule = JSON.parse(raw) as DaySchedule;
-    } catch {
-      continue;
-    }
-    if (!schedule.subscription?.endpoint) continue;
+  do {
+    const listed = await env.PUSH_KV.list({
+      prefix: `day:${today}:`,
+      cursor,
+    });
 
-    let changed = false;
-    for (const milestone of schedule.milestones) {
-      if (milestone.fired) continue;
-      const fireAt = Date.parse(milestone.fireAtISO);
-      if (Number.isNaN(fireAt) || fireAt > now) continue;
-
-      const payload = JSON.stringify({
-        title: TITLES[milestone.type] || 'Arbeitszeit',
-        body: TITLES[milestone.type] || 'Erinnerung',
-        data: { type: milestone.type, url: '/' },
-      });
-
+    for (const key of listed.keys) {
+      const raw = await env.PUSH_KV.get(key.name);
+      if (!raw) continue;
+      let schedule: DaySchedule;
       try {
-        await sendNotification(
-          schedule.subscription as {
-            endpoint: string;
-            keys?: { p256dh?: string; auth?: string };
-          },
-          payload
-        );
-        milestone.fired = true;
-        changed = true;
-      } catch (err: unknown) {
-        const statusCode = (err as { statusCode?: number })?.statusCode;
-        if (statusCode === 404 || statusCode === 410) {
-          await env.PUSH_KV.delete(
-            `sub:${await endpointHash(schedule.subscription.endpoint)}`
+        schedule = JSON.parse(raw) as DaySchedule;
+      } catch {
+        continue;
+      }
+      if (!schedule.subscription?.endpoint) continue;
+
+      let changed = false;
+      for (const milestone of schedule.milestones) {
+        if (milestone.fired) continue;
+        const fireAt = Date.parse(milestone.fireAtISO);
+        if (Number.isNaN(fireAt) || fireAt > now) continue;
+
+        const payload = JSON.stringify({
+          title: TITLES[milestone.type] || 'Arbeitszeit',
+          body: TITLES[milestone.type] || 'Erinnerung',
+          data: { type: milestone.type, url: '/' },
+        });
+
+        try {
+          await sendNotification(
+            schedule.subscription as {
+              endpoint: string;
+              keys?: { p256dh?: string; auth?: string };
+            },
+            payload
           );
-          await env.PUSH_KV.delete(key.name);
-          changed = false;
-          break;
+          milestone.fired = true;
+          changed = true;
+        } catch (err: unknown) {
+          const statusCode = (err as { statusCode?: number })?.statusCode;
+          if (statusCode === 404 || statusCode === 410) {
+            await env.PUSH_KV.delete(
+              `sub:${await endpointHash(schedule.subscription.endpoint)}`
+            );
+            await env.PUSH_KV.delete(key.name);
+            changed = false;
+            break;
+          }
         }
+      }
+
+      if (changed) {
+        await env.PUSH_KV.put(key.name, JSON.stringify(schedule), {
+          expirationTtl: 60 * 60 * 48,
+        });
       }
     }
 
-    if (changed) {
-      await env.PUSH_KV.put(key.name, JSON.stringify(schedule), {
-        expirationTtl: 60 * 60 * 48,
-      });
-    }
-  }
+    cursor = listed.list_complete ? undefined : listed.cursor;
+  } while (cursor);
 }
 
 export default {

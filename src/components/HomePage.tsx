@@ -109,10 +109,6 @@ const HomePage: React.FC = () => {
     );
 
     useEffect(() => {
-        setNotificationPermission(getNotificationPermission());
-    }, []);
-
-    useEffect(() => {
         if (notificationPermission !== 'granted') return;
         const fingerprint = milestonesFingerprint(milestones);
         if (fingerprint === lastScheduleFingerprintRef.current) return;
